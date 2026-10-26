@@ -1,0 +1,7 @@
+case,truncated_oracle_loss,truncated_oracle_SR_gap,interpretation
+additive_N2,8.690758288802528e-09,6.021133724942729e-08,"upper bound on best-in-span loss, not exact approximation floor"
+heterogeneous_N2,7.718114382659861e-06,5.3471088252710075e-05,"upper bound on best-in-span loss, not exact approximation floor"
+heterogeneous_N5,1.4808164038455932e-06,1.0259244008103963e-05,"upper bound on best-in-span loss, not exact approximation floor"
+strong_N5,1.6804590828606014e-05,0.00011641434251608018,"upper bound on best-in-span loss, not exact approximation floor"
+low_noise_N5,1.9731345965862107e-06,2.1748905716378886e-05,"upper bound on best-in-span loss, not exact approximation floor"
+high_noise_N5,9.878545735010208e-07,5.4443390644642875e-06,"upper bound on best-in-span loss, not exact approximation floor"

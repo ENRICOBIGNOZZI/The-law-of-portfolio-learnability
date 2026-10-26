@@ -19,7 +19,7 @@ Intervalli Monte Carlo puntuali al 95%: 4000 bootstrap delle 32 storie intere,
 conservando tutti gli orizzonti. Non includono incertezza di calibrazione né
 garantiscono copertura simultanea. Controllo QMC su due storie per economia:
 due scramble di 8192 stati; massima variazione relativa del gap SR nelle policy
-dei rate controllate = 0.99%.
+dei rate controllate = 1.36%.
 La proiezione del target sulle 999 feature ha un gap SR inferiore a 9e-9:
  N  features  target_projection_regret  target_projection_SR_gap
 10       999              1.155333e-09              8.004371e-09
@@ -27,11 +27,11 @@ La proiezione del target sulle 999 feature ha un gap SR inferiore a 9e-9:
 30       999              3.987022e-10              2.762290e-09
 
 CORREZIONI RISPETTO AI GRAFICI PRECEDENTI:
-1) Sharpe-complexity: T=11000 fisso, si varia lambda. Il vecchio percorso al
+1) Sharpe-complexity: T=10000 fisso, si varia lambda. Il vecchio percorso al
 crescere di T non descriveva la curva di overfitting della figura 2 del paper.
-2) q(SR_ann)=1/(1+SR_ann^2/12). Il gap positivo è q(SR_hat)-q(SR_star).
-Si calcola per replica prima della media. Q(W_hat)-Q(W_star) include inoltre
-l'errore di scala e non può sostituire questo gap. Proposizione 2, p.7.
+2) Il grafico del rate mostra SR(W*)-SR(W_hat), calcolato per replica.
+Entrambi gli assi sono logaritmici. Il livello del riferimento T^(-2/3)
+viene dai gap di Sharpe dei soli piloti indipendenti.
 3) C(T) contro T su assi lineari: riferimento curvo c*T^(1/3), non retta.
 Si confronta anche C empirica con la curva della definizione di popolazione
 C_K(lambda_T), calcolata dallo spettro del DGP (quadratura). Questa distingue
@@ -44,8 +44,9 @@ uguaglianza della pendenza per ogni DGP e ogni finestra finita. Le pendenze
 e gli intervalli qui sotto sono riportati senza cercare una finestra che
 produca -2/3. Il profilo Sharpe-complexity è empirico e non ha un picco universale.
 
-Il grafico mostra tutti i T da 200; il riferimento inizia a T=1500, il minimo
-T di calibrazione. La sua costante viene stimata dai piloti, non dai dati finali.
+I grafici mostrano 15 punti da T=20 a T=10000. Il riferimento T^(-2/3) è esteso
+anche ai piccoli T; la sua costante è stimata dai piloti, non dai dati finali.
+Loss e gap Sharpe sono mostrati separatamente; i punti piccoli non sono assunti asintotici.
 rate_window_sensitivity.csv riporta anche le altre finestre di stima.
 PREFACTOR CALIBRATI (c = kappa * ell^(-6)):
  N  rho        c  c_normalized  ell
@@ -57,54 +58,87 @@ PREFACTOR CALIBRATI (c = kappa * ell^(-6)):
 
 PENDENZE SULLA FINESTRA MANTENUTA DAL PROTOCOLLO BASELINE T=5000..54000:
  N  rho                metric     slope     lower     upper  reference_exponent  T_min  T_max  points  R_squared
-10 0.50                regret -0.737084 -0.793500 -0.674048           -0.666667   5000  54000       7   0.997663
-10 0.50           Q_direction -0.724713 -0.779192 -0.660893           -0.666667   5000  54000       7   0.997726
-10 0.50                SR_gap -0.724462 -0.778942 -0.660683           -0.666667   5000  54000       7   0.997720
-10 0.50            complexity  0.333639  0.333215  0.334045            0.333333   5000  54000       7   0.999900
-10 0.50 complexity_population  0.333040       NaN       NaN            0.333333   5000  54000       7        NaN
-15 0.50                regret -0.670878 -0.737217 -0.606084           -0.666667   5000  54000       7   0.998376
-15 0.50           Q_direction -0.660036 -0.727826 -0.592027           -0.666667   5000  54000       7   0.998180
-15 0.50                SR_gap -0.659836 -0.727619 -0.591867           -0.666667   5000  54000       7   0.998178
-15 0.50            complexity  0.339499  0.339077  0.339966            0.333333   5000  54000       7   0.999860
-15 0.50 complexity_population  0.338801       NaN       NaN            0.333333   5000  54000       7        NaN
-30 0.00                regret -0.694553 -0.775170 -0.613205           -0.666667   5000  54000       7   0.997770
-30 0.00           Q_direction -0.684452 -0.765495 -0.601744           -0.666667   5000  54000       7   0.997786
-30 0.00                SR_gap -0.684274 -0.765286 -0.601591           -0.666667   5000  54000       7   0.997790
-30 0.00            complexity  0.340633  0.340114  0.341149            0.333333   5000  54000       7   0.999860
-30 0.00 complexity_population  0.340688       NaN       NaN            0.333333   5000  54000       7        NaN
-30 0.50                regret -0.687272 -0.763738 -0.603583           -0.666667   5000  54000       7   0.995971
-30 0.50           Q_direction -0.675427 -0.751719 -0.591801           -0.666667   5000  54000       7   0.995768
-30 0.50                SR_gap -0.675259 -0.751515 -0.591673           -0.666667   5000  54000       7   0.995765
-30 0.50            complexity  0.340820  0.340417  0.341179            0.333333   5000  54000       7   0.999852
-30 0.50 complexity_population  0.340688       NaN       NaN            0.333333   5000  54000       7        NaN
-30 0.95                regret -0.662625 -0.729043 -0.591682           -0.666667   5000  54000       7   0.996179
-30 0.95           Q_direction -0.651009 -0.717250 -0.580565           -0.666667   5000  54000       7   0.995847
-30 0.95                SR_gap -0.650852 -0.717061 -0.580449           -0.666667   5000  54000       7   0.995847
-30 0.95            complexity  0.341019  0.340592  0.341422            0.333333   5000  54000       7   0.999850
-30 0.95 complexity_population  0.340688       NaN       NaN            0.333333   5000  54000       7        NaN
+10 0.50                regret -0.737064 -0.793934 -0.673597           -0.666667   5000  54000       8   0.997770
+10 0.50           Q_direction -0.724862 -0.779214 -0.660764           -0.666667   5000  54000       8   0.997830
+10 0.50                SR_gap -0.724613 -0.778949 -0.660554           -0.666667   5000  54000       8   0.997825
+10 0.50            complexity  0.333450  0.333036  0.333855            0.333333   5000  54000       8   0.999898
+10 0.50 complexity_population  0.332855       NaN       NaN            0.333333   5000  54000       8        NaN
+15 0.50                regret -0.674380 -0.741256 -0.605563           -0.666667   5000  54000       8   0.997907
+15 0.50           Q_direction -0.662806 -0.732628 -0.590917           -0.666667   5000  54000       8   0.997916
+15 0.50                SR_gap -0.662606 -0.732418 -0.590727           -0.666667   5000  54000       8   0.997913
+15 0.50            complexity  0.339280  0.338860  0.339742            0.333333   5000  54000       8   0.999857
+15 0.50 complexity_population  0.338582       NaN       NaN            0.333333   5000  54000       8        NaN
+30 0.00                regret -0.695226 -0.778848 -0.611063           -0.666667   5000  54000       8   0.997857
+30 0.00           Q_direction -0.685541 -0.768723 -0.602153           -0.666667   5000  54000       8   0.997842
+30 0.00                SR_gap -0.685366 -0.768510 -0.602004           -0.666667   5000  54000       8   0.997845
+30 0.00            complexity  0.340393  0.339877  0.340907            0.333333   5000  54000       8   0.999856
+30 0.00 complexity_population  0.340464       NaN       NaN            0.333333   5000  54000       8        NaN
+30 0.50                regret -0.685310 -0.764207 -0.599257           -0.666667   5000  54000       8   0.995964
+30 0.50           Q_direction -0.673809 -0.753757 -0.588037           -0.666667   5000  54000       8   0.995822
+30 0.50                SR_gap -0.673645 -0.753556 -0.587914           -0.666667   5000  54000       8   0.995820
+30 0.50            complexity  0.340584  0.340181  0.340947            0.333333   5000  54000       8   0.999848
+30 0.50 complexity_population  0.340464       NaN       NaN            0.333333   5000  54000       8        NaN
+30 0.95                regret -0.660282 -0.727693 -0.589998           -0.666667   5000  54000       8   0.996067
+30 0.95           Q_direction -0.648920 -0.716019 -0.578173           -0.666667   5000  54000       8   0.995797
+30 0.95                SR_gap -0.648766 -0.715845 -0.578035           -0.666667   5000  54000       8   0.995797
+30 0.95            complexity  0.340788  0.340373  0.341186            0.333333   5000  54000       8   0.999847
+30 0.95 complexity_population  0.340464       NaN       NaN            0.333333   5000  54000       8        NaN
 
 Sharpe al primo e all’ultimo orizzonte:
  N  rho  T_train  SR_mean  SR_lower  SR_upper
-10 0.50      200 3.439531  3.436274  3.442459
-10 0.50    54000 3.463327  3.463260  3.463388
-15 0.50      200 3.445830  3.443404  3.448045
-15 0.50    54000 3.463413  3.463329  3.463490
-30 0.00      200 3.453295  3.451561  3.454990
-30 0.00    54000 3.463488  3.463415  3.463546
-30 0.50      200 3.453673  3.451998  3.455221
-30 0.50    54000 3.463522  3.463460  3.463581
-30 0.95      200 3.452955  3.451381  3.454497
-30 0.95    54000 3.463537  3.463478  3.463594
+10 0.50       20 3.427433  3.424036  3.430705
+10 0.50    10000 3.461409  3.461005  3.461801
+15 0.50       20 3.438941  3.436856  3.440873
+15 0.50    10000 3.461867  3.461446  3.462232
+30 0.00       20 3.450073  3.448496  3.451611
+30 0.00    10000 3.462198  3.461905  3.462454
+30 0.50       20 3.450641  3.449206  3.452060
+30 0.50    10000 3.462341  3.462119  3.462556
+30 0.95       20 3.452043  3.450725  3.453299
+30 0.95    10000 3.462397  3.462119  3.462650
 
 Riproduzione dalla root del progetto:
 NUMBA_CACHE_DIR=/tmp/portfolio_paper_numba_cache python3 -u plot_simulations/test/calibrate_kernel.py
 NUMBA_CACHE_DIR=/tmp/portfolio_paper_numba_cache python3 -u plot_simulations/test/extend_kernel_grid.py
 NUMBA_CACHE_DIR=/tmp/portfolio_paper_numba_cache python3 -u plot_simulations/test/calibrate_small_universe.py
 NUMBA_CACHE_DIR=/tmp/portfolio_paper_numba_cache python3 -u plot_simulations/test/aligned_experiment.py
+NUMBA_CACHE_DIR=/tmp/portfolio_paper_numba_cache python3 plot_simulations/test/extend_training_grid.py
 python3 plot_simulations/test/prepare_paper_results.py
 NUMBA_CACHE_DIR=/tmp/portfolio_paper_numba_cache python3 plot_simulations/test/check_paper_evaluation.py
 NUMBA_CACHE_DIR=/tmp/portfolio_paper_numba_cache python3 plot_simulations/test/check_feature_approximation.py
 python3 plot_simulations/test/verify_paper_plots.py
 python3 plot_simulations/test/write_paper_summary.py
 
+Diagnostico small-T e rumore: early_regime_pilots.csv e early_regime_rates.csv.
+Confronti esplorativi su quattro seed pilota a N=30, rho=.5; non cambiano le figure principali.
+fixed_SR riduce solo la varianza idiosincratica, compensata dal fattore.
+lower_total_noise riduce entrambe le varianze a media fissata; cambia oracle, loss minima e Sharpe.
+La penalty del diagnostico minimizza loss integrata; nessuna selezione in base alla pendenza.
+
 Il codice principale resta invariato. Le versioni superate sono state rimosse su richiesta; i risultati correnti sono conservati.
+
+CONFERMA DEL TRANSITORIO A RUMORE IDIOSINCRATICO RIDOTTO:
+A N=30,rho=.5, sigma_eps^2=.01 e lambda_T moltiplicata per .1.
+Configurazione selezionata per loss integrata sui quattro piloti, poi valutata
+sui 32 seed finali disgiunti. Stessa beta, stesso oracle W*=beta(z), Q*=.5 e SR*=sqrt(12).
+La varianza del fattore compensa la riduzione idiosincratica: non è una riduzione del rischio totale oracle.
+I dati non implicano asintotica a T=20..100; si riportano anche finestre più lunghe.
+ sigma_eps_squared metric  T_min  T_max     slope     lower     upper  points  histories
+              0.01   loss     20    200 -0.429677 -0.514051 -0.346432       5         32
+              0.01 SR_gap     20    200 -0.367921 -0.447407 -0.291581       5         32
+              0.01   loss    200   2200 -0.690234 -0.774936 -0.605811       7         32
+              0.01 SR_gap    200   2200 -0.679782 -0.766871 -0.593181       7         32
+              0.01   loss    200  10000 -0.718435 -0.763453 -0.669639      11         32
+              0.01 SR_gap    200  10000 -0.712694 -0.758786 -0.662669      11         32
+              0.01   loss   1000  10000 -0.737523 -0.796912 -0.667708       7         32
+              0.01 SR_gap   1000  10000 -0.736235 -0.795798 -0.666502       7         32
+              1.00   loss     20    200 -0.410445 -0.570404 -0.252606       5         32
+              1.00 SR_gap     20    200 -0.112373 -0.180729 -0.045262       5         32
+              1.00   loss    200   2200 -0.418622 -0.505749 -0.332175       7         32
+              1.00 SR_gap    200   2200 -0.331582 -0.425544 -0.237267       7         32
+              1.00   loss    200  10000 -0.512111 -0.553779 -0.471678      11         32
+              1.00 SR_gap    200  10000 -0.464203 -0.511953 -0.415474      11         32
+              1.00   loss   1000  10000 -0.602804 -0.671244 -0.524781       7         32
+              1.00 SR_gap   1000  10000 -0.590852 -0.659090 -0.513729       7         32
+Figure di conferma: ../test_noise_sensitivity/plots/; quadratura più fine su 2 storie e 4 T.
+Il risultato è verificato qui solo per N=30,rho=.5, non per tutte le economie.

@@ -1,0 +1,10 @@
+{
+  "status": "complete",
+  "states_per_scramble": 131072,
+  "scrambles": [
+    73091,
+    83092
+  ],
+  "histories_retrained": 0,
+  "max_policy_relative_gap_discrepancy": 0.06170601653880495
+}

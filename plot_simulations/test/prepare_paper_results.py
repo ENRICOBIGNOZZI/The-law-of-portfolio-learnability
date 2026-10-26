@@ -11,7 +11,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from experiment_common import OUT, ROOT, ECONOMIES, SIZES, FINAL_SEEDS
+from experiment_common import OUT, ROOT, ECONOMIES, SIZES, FINAL_SEEDS, PROFILE_T
 
 OUT=ROOT/'results_simulations/test_kernel_alignment'
 
@@ -86,35 +86,55 @@ def main():
         rates.append(dict(N=N,rho=rho,metric='complexity_population',slope=population_slope,
             lower=np.nan,upper=np.nan,reference_exponent=1/3,T_min=5000,T_max=int(SIZES[-1]),
             points=int(mask.sum()),R_squared=np.nan))
-        for start in [200,675,1500,3300,5000,11000]:
-            subset=summary.T_train>=start
+        # Finestre dichiarate per transitorio, figure e archivio completo.
+        windows=[(20,200),(200,2200),(1000,10000),(1500,10000),(5000,10000),
+                 (200,54000),(675,54000),(1500,54000),(3300,54000),
+                 (5000,54000),(11000,54000)]
+        for start,end in windows:
+            subset=summary.T_train.between(start,end)
             time=np.log(summary.loc[subset,'T_train'].to_numpy())
             centered_time=time-time.mean()
-            boot=np.log(draws['Q_direction'][:,subset])@centered_time/(centered_time@centered_time)
-            slope=np.log(summary.loc[subset,'Q_direction_gap'].to_numpy())@centered_time/(centered_time@centered_time)
-            lower,upper=np.quantile(boot,[.025,.975])
-            sensitivities.append(dict(N=N,rho=rho,T_min=start,slope=slope,lower=lower,upper=upper))
+            for metric,col in [('SR_gap','SR_gap_mean'),('regret','regret_mean'),
+                               ('Q_direction','Q_direction_gap')]:
+                boot=np.log(draws[metric][:,subset])@centered_time/(centered_time@centered_time)
+                slope=np.log(summary.loc[subset,col].to_numpy())@centered_time/(centered_time@centered_time)
+                lower,upper=np.quantile(boot,[.025,.975])
+                sensitivities.append(dict(N=N,rho=rho,metric=metric,T_min=start,T_max=end,
+                    points=int(subset.sum()),slope=slope,lower=lower,upper=upper))
     pd.concat(summaries,ignore_index=True).to_csv(OUT / "paper_summary.csv",index=False)
     pd.DataFrame(rates).to_csv(OUT / "paper_rates.csv",index=False)
     pd.DataFrame(sensitivities).to_csv(OUT/'rate_window_sensitivity.csv',index=False)
+    # Livello del riferimento per il gap Sharpe: stessi piloti, nessun fit sui risultati finali.
+    pilots=pd.concat([pd.read_csv(OUT/'pilot_results.csv'),pd.read_csv(OUT/'N15_pilot_results.csv')],ignore_index=True)
+    references=pd.read_csv(OUT/'rate_reference.csv')
+    for index,row in references.iterrows():
+        selected=pilots[(pilots.N==row.N)&np.isclose(pilots.ell,row.ell)&np.isclose(pilots.c,row.c)].copy()
+        selected['SR_gap']=np.sqrt(12)-selected.SR_validation
+        means=selected.groupby('T_train').SR_gap.mean()
+        assert len(means)==4 and (means>0).all()
+        references.loc[index,'A_SR']=np.exp(np.mean(np.log(means)+2/3*np.log(means.index)))
+        loss=selected.groupby('T_train').regret.mean()
+        references.loc[index,'A_loss']=np.exp(np.mean(np.log(loss)+2/3*np.log(loss.index)))
+    references.to_csv(OUT/'rate_reference.csv',index=False)
     profiles = pd.read_csv(OUT / "lambda_profiles_by_economy.csv",float_precision="round_trip")
-    assert profiles.T_train.eq(11000).all()
+    assert profiles.T_train.eq(PROFILE_T).all()
     assert profiles.groupby(["N","rho","lambda_reg"]).seed.nunique().eq(32).all()
     all_profiles = []
     for (N,rho),group in profiles.groupby(['N','rho']):
         frame,_ = bootstrap_curves(group,'lambda_reg',dict(SR_population='SR',complexity='complexity'),rng)
         frame.rename(columns={'SR':'SR_mean','complexity':'complexity_mean'},inplace=True)
-        frame['N'],frame['rho'],frame['T_train'] = N,rho,11000
+        frame['N'],frame['rho'],frame['T_train'] = N,rho,PROFILE_T
         all_profiles.append(frame)
     pd.concat(all_profiles,ignore_index=True).to_csv(OUT / "paper_profiles.csv",index=False)
     hashes=json.loads((OUT / "protected_hashes.json").read_text())
     assert all(hashlib.sha256((ROOT/p).read_bytes()).hexdigest()==sha for p,sha in hashes.items())
-    (OUT / "statistics_verification.json").write_text(json.dumps(dict(status='passed',
+    (OUT / "statistics_verification.tmp.json").write_text(json.dumps(dict(status='passed',
         histories=160,calibration_histories=16,points=len(data),bootstrap_draws=4000,
         bootstrap_unit='whole simulated history',interval='pointwise percentile 95%',
         b=2,rate_window=[5000,int(SIZES[-1])],rate_window_fixed_before_final_seeds=True,
         production_files_unchanged=True,lambda_selection='integrated validation loss on independent pilot histories only',
         interpretation='Finite-window slopes are diagnostics; the theorem gives stochastic upper rates, not equality for every DGP.'),indent=2))
+    (OUT/'statistics_verification.tmp.json').replace(OUT/'statistics_verification.json')
     print(pd.DataFrame(rates).to_string(index=False))
 
 

@@ -1,0 +1,6 @@
+scenario,noise_variance,lambda_factor,score
+baseline,1.0,1.0,0.08878385163263153
+fixed_SR,0.01,0.1,0.00862528856170225
+fixed_SR,0.25,1.0,0.046705701297992695
+lower_total_noise,0.01,0.1,0.02142560338019535
+lower_total_noise,0.25,0.3,0.07202631073436322

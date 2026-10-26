@@ -47,7 +47,7 @@ def configuration(choices):
         calibration_histories=16,calibration_sizes=[1500,5000,16000,54000],
         penalty='c_N * ell^(-6) * T^(-2/3)',multipliers=multipliers,
         evaluation_coordinates='ell=1; equivalent diagonal penalty',
-        final_histories=160,original_histories_reused='128 at N=10/30; 32 new at N=15',rate_plot_T_min=200,
+        final_histories=160,original_histories_reused='128 at N=10/30; 32 new at N=15',rate_plot_T_min=int(SIZES[0]),
         economies=ECONOMIES,total_histories=176,
         profile_lambda_normalized=PROFILE_LAMBDA.tolist(),
         profile_lambda=(PROFILE_LAMBDA*ell**(-6)).tolist(),
@@ -111,7 +111,7 @@ def main():
                     for lam in profile_penalties:
                         candidate,complexity=ridge_from_moments(second/n,total/n,lam/ratio**2)
                         profile_policies.append(candidate);profile_complexities.append(complexity)
-                if trial==1 and n in [200,11000]:
+                if trial==1 and n in [200,PROFILE_T]:
                     ref,cref=fit_ridge(G[:n]*ratio,penalty)
                     np.testing.assert_allclose(theta,ref*ratio,rtol=2e-5,atol=2e-7)
                     np.testing.assert_allclose(complexities[-1],cref,rtol=2e-6,atol=2e-6)
@@ -132,10 +132,10 @@ def main():
                     complexity_population=population[N][int(n)],trials_target=32))
             profiles=[]
             for j,lam in enumerate(profile_penalties):
-                profiles.append(dict(N=N,rho=rho,seed=seed,T_train=11000,lambda_reg=lam,
+                profiles.append(dict(N=N,rho=rho,seed=seed,T_train=PROFILE_T,lambda_reg=lam,
                     complexity=profile_complexities[j],SR_population=values['SR_hat'][len(SIZES)+j],
                     Q_population=values['Q_hat'][len(SIZES)+j],SR_star=sim.SR_ann,
-                    baseline=bool(np.isclose(lam,multiplier*11000**(-2/3),rtol=1e-12,atol=0))))
+                    baseline=bool(np.isclose(lam,multiplier*PROFILE_T**(-2/3),rtol=1e-12,atol=0))))
             db.execute('INSERT INTO final VALUES (?,?,?,?,?)',(N,rho,seed,
                 json.dumps(rows,default=lambda v:v.item()),json.dumps(profiles,default=lambda v:v.item())))
             db.commit();completed+=1

@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "figures": 2,
+  "raw_replica_values_match": true,
+  "T_min": 20,
+  "T_max": 10000,
+  "files": [
+    "loss_rate_noise.png",
+    "sharpe_rate_noise.png"
+  ]
+}

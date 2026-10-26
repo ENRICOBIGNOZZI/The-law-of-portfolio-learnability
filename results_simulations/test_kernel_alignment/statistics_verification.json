@@ -2,7 +2,7 @@
   "status": "passed",
   "histories": 160,
   "calibration_histories": 16,
-  "points": 2400,
+  "points": 3200,
   "bootstrap_draws": 4000,
   "bootstrap_unit": "whole simulated history",
   "interval": "pointwise percentile 95%",

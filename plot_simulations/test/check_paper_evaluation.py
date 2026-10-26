@@ -12,7 +12,7 @@ import pandas as pd
 from numba import set_num_threads
 from threadpoolctl import threadpool_limits
 
-from experiment_common import ROOT, OUT, ECONOMIES, SIZES, sim, population_benchmark, evaluate_population
+from experiment_common import ROOT, OUT, ECONOMIES, SIZES, PROFILE_T, sim, population_benchmark, evaluate_population
 
 OUT=ROOT/'results_simulations/test_kernel_alignment'
 
@@ -33,14 +33,14 @@ def main():
             penalties=saved['profile_lambda']
             g=frame[(frame.N==N)&(frame.rho==rho)&(frame.seed==seed)]
             pg=profiles[(profiles.N==N)&(profiles.rho==rho)&(profiles.seed==seed)]
-            baseline=int(np.argmin(abs(penalties-g[g.T_train==11000].lambda_reg.iloc[0])))
-            for n in [5000,54000]:
+            baseline=int(np.argmin(abs(penalties-g[g.T_train==PROFILE_T].lambda_reg.iloc[0])))
+            for n in [20,100,5000,PROFILE_T]:
                 j=int(np.flatnonzero(SIZES==n)[0]); row=g[g.T_train==n].iloc[0]
                 selected.append(dict(N=N,rho=rho,seed=seed,T_train=n,kind='rate',
                     lambda_reg=row.lambda_reg,SR=row.SR_hat,Q=row.Q_hat,theta=coefficients[:,j]))
             for j in sorted({0,baseline,len(penalties)-1}):
                 row=pg.iloc[np.argmin(abs(pg.lambda_reg.to_numpy()-penalties[j]))]
-                selected.append(dict(N=N,rho=rho,seed=seed,T_train=11000,kind='profile',
+                selected.append(dict(N=N,rho=rho,seed=seed,T_train=PROFILE_T,kind='profile',
                     lambda_reg=penalties[j],SR=row.SR_population,Q=row.Q_population,
                     theta=coefficients[:,len(SIZES)+j]))
     rows=[]
@@ -73,7 +73,8 @@ def main():
         max_rate_relative_gap_change=float(rates.relative_SR_gap_change.max()),
         max_rate_absolute_SR_change=float(abs(rates.delta_SR).max()),
         scope='two cached histories per economy; convergence diagnostic, not a deterministic quadrature error bound')
-    (OUT/'quadrature_verification.json').write_text(json.dumps(stats,indent=2))
+    (OUT/'quadrature_verification.tmp.json').write_text(json.dumps(stats,indent=2))
+    (OUT/'quadrature_verification.tmp.json').replace(OUT/'quadrature_verification.json')
     print(json.dumps(stats,indent=2))
 
 

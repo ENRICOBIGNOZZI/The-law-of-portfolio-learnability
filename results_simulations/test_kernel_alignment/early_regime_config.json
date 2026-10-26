@@ -1,0 +1,63 @@
+{
+  "status": "complete",
+  "scope": "exploratory pilots only; main estimates unchanged",
+  "N": 30,
+  "rho": 0.5,
+  "ell": 8.0,
+  "training_sizes": [
+    20,
+    50,
+    100,
+    200,
+    450,
+    1000,
+    2200,
+    5000,
+    10000
+  ],
+  "seeds": [
+    20042,
+    20043,
+    20044,
+    20045
+  ],
+  "scenarios": [
+    [
+      "baseline",
+      1.0
+    ],
+    [
+      "fixed_SR",
+      0.25
+    ],
+    [
+      "fixed_SR",
+      0.01
+    ],
+    [
+      "lower_total_noise",
+      0.25
+    ],
+    [
+      "lower_total_noise",
+      0.01
+    ]
+  ],
+  "lambda_factors": [
+    0.1,
+    0.3,
+    1.0,
+    3.0
+  ],
+  "validation_seed": 93091,
+  "validation_states": 1024,
+  "criterion": "mean T^(2/3) regret, all declared T; slopes not selected",
+  "noise_interpretation": "fixed_SR reallocates common/idiosyncratic risk; lower_total_noise changes the oracle",
+  "final_data_used_for_selection": false,
+  "normal_equation_verified": true,
+  "baseline_evaluator_verified": true,
+  "solver_cross_checked": true,
+  "policies": 720,
+  "unique_pilot_seeds": 4,
+  "no_claim_of_independent_confirmation": true
+}

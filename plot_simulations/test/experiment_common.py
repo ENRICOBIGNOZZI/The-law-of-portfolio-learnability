@@ -14,10 +14,10 @@ from population_evaluation import population_benchmark, evaluate_population
 
 OUT = ROOT / "results_simulations/test_kernel_alignment"
 ECONOMIES = [(10, .5), (30, 0.), (30, .5), (30, .95), (15, .5)]
-SIZES = np.array([200, 300, 450, 675, 1000, 1500, 2200, 3300, 5000, 7500,
-                  11000, 16000, 24000, 36000, 54000])
+SIZES = np.array([20, 50, 100, 150, 200, 300, 450, 675, 1000, 1500, 2200, 3300, 5000, 7500,
+                  10000, 11000, 16000, 24000, 36000, 54000])
 PROFILE_LAMBDA = np.logspace(-7, 0, 25)
-PROFILE_T = 11000
+PROFILE_T = 10000
 FINAL_SEEDS = list(range(30042, 30074))
 POWER = 11
 # Le policy salvate usano queste coordinate; ell selezionato entra nella penalty.

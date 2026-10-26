@@ -1,6 +1,6 @@
 {
   "status": "completed",
-  "selected_policies": 50,
+  "selected_policies": 70,
   "production_evaluation_reproduced": true,
   "base_states": 2048,
   "refined_states": 8192,
@@ -8,7 +8,7 @@
     83091,
     83092
   ],
-  "max_rate_relative_gap_change": 0.009858870675810776,
-  "max_rate_absolute_SR_change": 2.3155771724070462e-05,
+  "max_rate_relative_gap_change": 0.01360425058862768,
+  "max_rate_absolute_SR_change": 0.000147142656258481,
   "scope": "two cached histories per economy; convergence diagnostic, not a deterministic quadrature error bound"
 }

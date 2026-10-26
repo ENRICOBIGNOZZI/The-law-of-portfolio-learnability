@@ -1,0 +1,92 @@
+{
+  "status": "complete",
+  "figures": 8,
+  "exports": 8,
+  "plot_scripts": 4,
+  "primary_economies": [
+    [
+      10,
+      0.5
+    ],
+    [
+      15,
+      0.5
+    ],
+    [
+      30,
+      0
+    ],
+    [
+      30,
+      0.5
+    ],
+    [
+      30,
+      0.95
+    ]
+  ],
+  "source_sha256": {
+    "plot_simulations/Plot simulations Complexity.py": "7eafb2c59ffd72f044c77c0439b0694e359f80ca158851ba38a350199036d76f",
+    "plot_simulations/Plot simulations Q rate.py": "2e2b48578c9a91d614ac87055d58fe2efb1724e3bd3071b6d1a59f715c4231b7",
+    "plot_simulations/Plot simulations Sharpe complexity.py": "971deffdbbb8d7da789c7ef5842e864683a3147c72c37fcab3ab6c5b21b65f89",
+    "plot_simulations/Plot simulations.py": "b8589dc6f1a116e133b2f10e152c156fd53e33cd6c7ac7e144cf7d30a9158f72",
+    "plot_simulations/test/aligned_experiment.py": "e53708aa8a454f29238f921ee5efa41cc81be721c4e49e5990cbe178827e87d6",
+    "plot_simulations/test/calibrate_kernel.py": "0accb7cfa4306538b69722b22d9e981df207fa31335487801e60589a7ad9a9af",
+    "plot_simulations/test/calibrate_small_universe.py": "1b2d92e1997b0a9a8ffeb6210f9e3542328ed896c05b3126719184e3ce56e1b8",
+    "plot_simulations/test/check_feature_approximation.py": "9c0a3b3059ae8154bb89640411cb0640cfae85b4dc947bc888851e4dfb709091",
+    "plot_simulations/test/check_paper_evaluation.py": "08ae681fd6ee57f75f2158eae882e2cdc8ecd6e404ff5645b427766456c5884c",
+    "plot_simulations/test/experiment_common.py": "af91bee06e403debd046cb3661f406dc1103136f6d5583d65bf0c71dc64327bb",
+    "plot_simulations/test/extend_kernel_grid.py": "bad154ca2aea4285923da48798ed781d99dfb53c832aedab932ccffd828ec571",
+    "plot_simulations/test/make_paper_bundle.py": "5524415241ba2c576facb26a990e6e4fd5629b7dd03a38fb3f2b902aebe785ec",
+    "plot_simulations/test/paper_numerics.py": "ac943095b9641dbd666b684e5fe81b2ffc1af35d829ffc4e19ca86505c345955",
+    "plot_simulations/test/prepare_paper_results.py": "5707e1ef3e344c9257cd046ca928bdab2736763d7af00b4186aadceaa18f846f",
+    "plot_simulations/test/verify_paper_plots.py": "246e1bbba2e56f3c75dc8218ec48e5ecfdbd99cbcbeb2ec4ba74cc424690976b",
+    "plot_simulations/test/write_paper_summary.py": "2f2bd43b4a3e6c0d22edaa622863a21946380f9a6c7ae1af37a3de2757a3488e"
+  },
+  "result_sha256": {
+    "cleanup_receipt.json": "571adf1f0b2e9ca09e0a1190d846326161bc206f8e04e528b32580cb67884d61",
+    "Q_summary.csv": "67c1943d907da27ceac1543f0447a650ad06f756ec769c34ae4fbb840144d55b",
+    "statistics_verification.json": "6079bb97da650a71c88ea8d6e2012bb01f16e77fa40bafeec9d68a1d77854878",
+    "requirements.txt": "4e65957b972493f625800d4a9bb2217d11bc6a361422fc589e3a22ad55cee164",
+    "N15_pilot_results.csv": "8b505d8f17041cefe6d1c947801f05e336657d3da5e4f1036315c5eb5ad0bca2",
+    "quadrature_verification.json": "0f1bfaa8fa425915ba7e702638434171d798b5c0cdf00749e04f51d2d58153a6",
+    "config.json": "3068be778d172bcfd380983b5385ad17e43b3bdb23cf1bfed0c18f36f09203fd",
+    "rate_reference.csv": "12db17465d196cb7491d2bc8fe7ae3c71d4574d21b2720cbf807031826f98739",
+    "pilot_results.csv": "9a2d51de2118c73778cd0123d2fb708cbdd644be8c0327a3923dc1fa7f4399da",
+    "plot_verification.json": "627067ffa1aa18d6f3e44e333a3bab09f71d05861191363c0257425632c2cb16",
+    "choices.csv": "ab99179b1c2d90660add3c3680454a657c936faafa4c3e11f8ba70acdd5622fa",
+    "paper_rates.csv": "f57fb7f83abff9ad7eb15e38ddbd07c90f98540aa0d3c03208c419ab302a6bad",
+    "protected_hashes.json": "c69777fa4545fafc248a85bfcb2e91a82ec9a17a99adcd5840eaad3240be6571",
+    "rate_window_sensitivity.csv": "f182c8c6363a6da5333df4c5e737b88e5378d34a905e030a159ec71cac5159f1",
+    "N100_finite_regime_diagnostic.csv": "83600e17ad6b1a92a50f0f224ebc984f67ecc887eee44522e034a02fb6a2b8a9",
+    "lambda_profiles_by_economy.csv": "32d2397e2141fb5a90ace0b8092f91bb9ed55d0c1cec0742aa83203374d6986c",
+    "Q_trials.csv": "fe253008c20ceffec755a4f7ff443b593560559f7674cd0094c9d4e6210a9914",
+    "paper_profiles.csv": "3ba805936d2a9a328e953022abf1325fe93ded5602537db1b64d2be8c82202a0",
+    "all_kernel_scores.csv": "237cdc011547914eace75b9875be97c7458f6cf31fb3e8d8280175dae228ca7a",
+    "quadrature_checks.csv": "4592d88673bb274f50d66689d4d8bd657511c7509336faf0ec4fc0a50aa671be",
+    "paper_results.tex": "2b76d543f0e2a68b7bcfb9965007548dabb616fbcf8aa20c674020d97df2f1c4",
+    "diagnosis_and_methods.txt": "a0173ece6800d2c637e2fe386441b0ea743871cae5227178ba40a153ce7c3e31",
+    "README.txt": "7de3af6b0b246e4b5b5a607316f777b809e750c4874e339c15feb61da5bb391a",
+    "solver_verification.json": "83ee8d5cecc4d89b25bc8f55be4a5e3c884b44909596226500a5fed3daecf01a",
+    "pilot_config.json": "b4efb16aba3eb4e7eb63254826942d60ee87fbf372406c9e29f1c9b47aaeec4d",
+    "run_status.json": "86620bf764f513da025d02ed76ab7449e028a9fd7a25dc59e51567cc283550f0",
+    "Q_vs_N.csv": "deca30f551b44b9b5b596184feec70f4d7f63ad2288ef7bb20e7e4c68185533c",
+    "calibration_choices.csv": "4526c2ae27491c34f3ce88f3b3d10e155050e44be061a4fc9b83dcb520e085fa",
+    "Q_vs_rho.csv": "2b9d7763cf1db300d5e75dba654acc8bf4aabb29e99325c19bcceae8f58cd1a9",
+    "N15_choice.csv": "9834f12a52e2ec65a5dd93e036dc1bdde255d94497a12da2714a9e854aa0e509",
+    "paper_summary.csv": "e1b8ab9a9761c7406a335f7cf788b146f2d5390e2d33b8c4f06545692cad0575",
+    "environment.json": "4b939b10818aac1fc0cf5834c7b362c593ee38784eea2d61e6719fbff7be394b",
+    "feature_approximation.csv": "dd7a1c18f4e4ab103d02afafc73b0e48f9a146f122bdcdaef508faf6872feecf",
+    "plots/Q_rate_vs_T_N.png": "c480eeffb0440306ba51796e76fc837350d5eed4ad17baf4d778f34816d40312",
+    "plots/Q_rate_vs_T_rho.png": "c666e4f58cfcfd280ce440f6b153e8b2d800aa969833cd1341d9bda43572c9b0",
+    "plots/complexity_vs_T_N.png": "4faf9f9e6ad00a53ae47a10f07c17cb04972963f39e1e283e6afc825ca9db2e8",
+    "plots/complexity_vs_T_rho.png": "6bdb796b539c952dce2055551ecb514eff49441db6272d927b31d297f926e9dc",
+    "plots/sharpe_vs_T_N.png": "3a34c28d05d2425aaa4f310eb8c3208b63ab4688f0a56c9eca8e54993b0cdc21",
+    "plots/sharpe_vs_T_rho.png": "a4118fbca51871186c96a82c1439f1b50f8f37343e935cbec4b4d58d09c4ad4d",
+    "plots/sharpe_vs_complexity_N.png": "14695f165f2398beb7bfada73a431bc8c729f51ecce63cc349033d36a48c7dab",
+    "plots/sharpe_vs_complexity_rho.png": "65ca10707467770f615055f032ca98af704f3a3e0578cefca31005fdf094eb9a"
+  },
+  "protected_files_unchanged": true,
+  "visual_review": "8 PNG figures",
+  "format": "data and plot reproduction bundle; full training sources remain in shared workspace"
+}

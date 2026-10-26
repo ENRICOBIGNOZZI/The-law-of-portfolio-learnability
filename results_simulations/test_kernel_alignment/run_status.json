@@ -1,0 +1,10 @@
+{
+  "status": "complete",
+  "completed": 160,
+  "total": 160,
+  "calibration": 16,
+  "original_histories_reused": true,
+  "protected_files_unchanged": true,
+  "reused_histories": 128,
+  "new_N15_histories": 32
+}

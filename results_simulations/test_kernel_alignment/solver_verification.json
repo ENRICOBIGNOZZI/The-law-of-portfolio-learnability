@@ -1,0 +1,7 @@
+{
+  "status": "passed",
+  "solver": "Cholesky with exact weighted inverse trace",
+  "equivalence": "diagonal penalty in ell=1 coordinates versus ridge on rescaled features",
+  "comparisons": "three shapes, scalar penalties and nonuniform feature scaling; production eigensolver",
+  "source_sha256": "ac943095b9641dbd666b684e5fe81b2ffc1af35d829ffc4e19ca86505c345955"
+}

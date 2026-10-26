@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "figures": 8,
+  "exports": 8,
+  "pointwise_MC_bands": true,
+  "raw_replica_values_match": true,
+  "Sharpe_complexity": "fixed T=11000, lambda sweep",
+  "complexity_T_axes": "linear",
+  "Q_gap": "mean of per-replica q(SR_hat)-q(SR_star)",
+  "theoretical_references": "T^(-2/3) and c T^(1/3); comparison constants not asserted"
+}

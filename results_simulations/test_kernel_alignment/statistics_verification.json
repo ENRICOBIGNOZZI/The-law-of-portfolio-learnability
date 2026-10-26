@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "histories": 160,
+  "calibration_histories": 16,
+  "points": 2400,
+  "bootstrap_draws": 4000,
+  "bootstrap_unit": "whole simulated history",
+  "interval": "pointwise percentile 95%",
+  "b": 2,
+  "rate_window": [
+    5000,
+    54000
+  ],
+  "rate_window_fixed_before_final_seeds": true,
+  "production_files_unchanged": true,
+  "lambda_selection": "integrated validation loss on independent pilot histories only",
+  "interpretation": "Finite-window slopes are diagnostics; the theorem gives stochastic upper rates, not equality for every DGP."
+}

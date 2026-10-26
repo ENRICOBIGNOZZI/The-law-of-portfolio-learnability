@@ -1,0 +1,42 @@
+{
+  "ell_grid": [
+    1.0,
+    2.0,
+    4.0,
+    8.0
+  ],
+  "c_grid": [
+    0.1,
+    0.1778279410038923,
+    0.31622776601683794,
+    0.5623413251903491,
+    1.0,
+    1.7782794100389228,
+    3.1622776601683795,
+    5.623413251903491,
+    10.0
+  ],
+  "T_train": [
+    1500,
+    5000,
+    16000,
+    54000
+  ],
+  "seeds": [
+    20042,
+    20043,
+    20044,
+    20045
+  ],
+  "validation_power": 10,
+  "validation_seed": 93091,
+  "criterion": "mean T^(2/3) times population validation regret",
+  "penalty": "c * ell^(-6) * T^(-2/3)",
+  "selection": "independent pilot histories only; no final slopes",
+  "N10_additional_c_grid": [
+    17.78279410038923,
+    31.622776601683793,
+    56.23413251903491,
+    100.0
+  ]
+}

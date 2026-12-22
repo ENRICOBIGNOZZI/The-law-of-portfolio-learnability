@@ -1,17 +1,6 @@
-data/
+.venv/
 __pycache__/
-*.py[cod]
 .DS_Store
-.vscode/
-.mypy_cache*/
-.pytest_cache/
-
-# Output empirici generati separatamente; i risultati delle simulazioni sono versionati.
 /results/
-
-# File locali di esecuzione e credenziali.
-*.log
-*.pid
-.env
-.env.*
-!.env.example
+/scratch/
+/raw/

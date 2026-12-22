@@ -1,0 +1,56 @@
+# The Law of Portfolio Learnability
+
+[Paper](paper/portfolio.pdf) · [LaTeX source](paper/portfolio.zip)
+
+This repository reproduces Section VII (pp. 42–56) and implements the estimation rules in Appendix E (pp. 114–117). The source archive compiles from `main.tex`.
+
+## Reproduce the exhibits
+
+Use Python 3.13. To download only the current version, use `git clone --depth 1 https://github.com/ENRICOBIGNOZZI/The-law-of-portfolio-learnability.git`. From the repository root, run
+
+```sh
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python empirics/run.py
+python empirics/check.py
+```
+
+On Windows, activate the environment with `.venv\Scripts\Activate.ps1`. The calculation takes about three minutes on an Apple M1. It runs offline after installation and writes six CSV files and six figures to `results/`. The last command checks all 197 numerical entries in Tables I–V and the summary in Figure 16 against `empirics.tex` in the source archive, at three decimals.
+
+## What the replication estimates
+
+Start with [run.py](empirics/run.py) for the order of the exhibits. [experiments.py](empirics/experiments.py) computes the statistics, [estimation.py](empirics/estimation.py) fits the portfolios, and [figures.py](empirics/figures.py) draws the figures. The public inputs contain aggregate observations. No stock identifiers or individual stock returns are needed for this run.
+
+| Exhibit | Calculation from the files in `inputs/` |
+| --- | --- |
+| Figure 11 | Diagonalize the Gaussian and Matérn second moments at the central length scale. |
+| Table I and Figure 12 | Refit the five kernels under each window and selection rule. Use `gross.csv` for the exposure normalization of the cumulative returns. |
+| Table II | From `transfer.npz`, compute each split's Sharpe ratio, average across 20 splits and calculate the gains. |
+| Table III and Figures 13–14 | From `fourier.npz`, aggregate monthly squared kernel errors and compute Sharpe ratios from monthly payoffs for 24 feature counts. |
+| Figures 15–16 and Table IV | Refit the annual portfolios along the penalty grid and locate the maxima of the interpolated mean profiles. |
+| Table V | Refit the rank portfolios for the first four kernels. Use `whitening.npz` for the five augmented payoff series and the rank-only finite ReLU NTK. |
+
+Rows follow payoff dates in `calendar.csv`. The first return, in February 1963, uses ranks observed at the end of January. The calendar gives the formation count $N_t$ and the monthly risk-free return in decimal units. The sample ends in December 2022. The Fourier and whitening series start in February 1973, gross exposures in February 1978 and split returns in February 1983.
+
+Each kernel file stores the lower triangle of $G_{st}=\langle X_{N,s},X_{N,t}\rangle$ in NumPy row order, one row per length scale. The nonzero eigenvalues of $G/T$ give the sample spectrum. Gaussian and Matérn use 3,000 features at the eleven scales in Appendix E.1. Files ending in `_12000` use 12,000 features at half, one and twice the reference scale. The analytic ReLU NTK is used in Tables I and IV. Table V uses a finite feature map.
+
+The empirical linear benchmark uses $x^\top y$ on the 135 ranks. Table VI in Appendix D lists $1+x^\top y$. Adding that constant would change the published benchmark.
+
+## Rebuild from stock data
+
+This optional calculation requires the underlying US stock panel of Jensen, Kelly and Pedersen (2023). It is considerably slower. Supply the two directories of yearly Parquet files for 1963–2022, with one row per stock and month-end in each.
+
+* `characteristics/JKP_USA_1963.parquet`, etc. must contain `id`, `eom` and the [135 characteristics](empirics/characteristics.txt) in the original panel.
+* `metadata/1963.parquet`, etc. must contain the same keys plus `size_grp`, `ret`, `ret_exc` and `ret_exc_lead1m`. Returns are decimals. The lead is the following month's excess return.
+
+```sh
+python -m pip install pyarrow==22.0.0
+python empirics/rebuild.py /path/to/characteristics /path/to/metadata
+python empirics/run.py --inputs scratch/inputs --results scratch/results
+python empirics/check.py --results scratch/results
+```
+
+[panel.py](empirics/panel.py) constructs the monthly ranks and aligns returns. [features.py](empirics/features.py) constructs the managed returns and the 270-coordinate augmented panel. [transfer.py](empirics/transfer.py) implements the disjoint stock experiment. [rebuild.py](empirics/rebuild.py) writes the aggregates under `scratch/` and leaves the distributed files intact.
+
+By default the rebuild reuses the analytic ReLU matrix and its gross exposures. Append `--recompute-ntk` to the rebuild command to evaluate every stock pair across months. This step alone involves trillions of pairs. Small differences in floating-point arithmetic can arise when rebuilding the stock projections.

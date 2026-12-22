@@ -2,7 +2,7 @@
 
 [Paper](paper/portfolio.pdf) · [LaTeX source](paper/portfolio.zip)
 
-This repository reproduces Section VII (pp. 42–56) and implements the estimation rules in Appendix E (pp. 114–117). The source archive compiles from `main.tex`.
+This repository reproduces the simulations in Section VI (pp. 33–41) and the empirical results in Section VII (pp. 42–56) and implements the estimation rules in Appendix E (pp. 114–117). The source archive compiles from `main.tex`.
 
 ## Reproduce the exhibits
 
@@ -12,13 +12,31 @@ Use Python 3.13. To download only the current version, use `git clone --depth 1 
 python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python empirics/run.py
-python empirics/check.py
+python reproduce.py
 ```
 
-On Windows, activate the environment with `.venv\Scripts\Activate.ps1`. The calculation takes about three minutes on an Apple M1. It runs offline after installation and writes six CSV files and six figures to `results/`. The last command checks all 197 numerical entries in Tables I–V and the summary in Figure 16 against `empirics.tex` in the source archive, at three decimals.
+On Windows, activate the environment with `.venv\Scripts\Activate.ps1`. The calculation takes about three minutes on an Apple M1. It runs offline after installation and writes Figures 5–16 and the CSV summaries to `results/`. It checks the Monte Carlo frontier, terminal Sharpe ratios and peak dimensions, then compares all 197 numerical entries in Tables I–V and the summary in Figure 16 against `empirics.tex` in the source archive, at three decimals.
 
-## What the replication estimates
+## Simulations
+
+Run `python simulations/run.py` for Figures 5–10 alone. The two compressed CSV files in `inputs/simulations/` contain the 4,700 trial outcomes and 25,600 points on the Sharpe profiles. The script computes means, pointwise percentiles, Sharpe gaps and the peaks of the mean profiles. Missing plug-in estimates are excluded from the corresponding means. The column `available` in `results/simulations/sharpe.csv` gives the number used. Only the 25 horizons starting at 1,500 dates enter the loss and gap plots.
+
+To generate the samples again, run
+
+```sh
+python simulations/rebuild.py
+python simulations/run.py --inputs scratch/simulations --results scratch/simulation_figures
+```
+
+A full run is CPU intensive and can take several hours. Use `python simulations/rebuild.py --trials 1` for a first trial at all 47 horizons. The full command resumes from completed trials in `scratch/simulations/trials/`. Use an empty scratch directory after changing the design.
+
+[The data-generating process](simulations/dgp.py) uses 30 stocks and 5,000 common Matérn frequencies, each giving a sine and a cosine. Within a trial, the histories of length 1,500, 2,200, 3,300, 5,000, 7,500 and 10,000 have independent seeds. The other 41 horizons use prefixes of the 10,000-date history. Both rules see the same data. [Estimation](simulations/estimation.py) uses ranks 6 through the smaller of 60 and the available sample size. The plug-in is undefined when the corrected squared norm is nonpositive or the estimated exponent is at most one.
+
+The rebuild uses a common orthogonal basis of 1,536 directions constructed independently of the trials. It checks fitted policies against the ridge equations in all 10,000 coordinates, with relative tolerance $10^{-8}$. This replaces the separate numerical solvers used to generate the archived trials. Population moments use 4,096 scrambled Sobol states independent of estimation. Figures 8 and 9 show the same portfolios against effective dimension divided by $T$ and effective dimension, respectively.
+
+## Empirical results
+
+Run `python empirics/run.py` and `python empirics/check.py` for Section VII alone.
 
 Start with [run.py](empirics/run.py) for the order of the exhibits. [experiments.py](empirics/experiments.py) computes the statistics, [estimation.py](empirics/estimation.py) fits the portfolios, and [figures.py](empirics/figures.py) draws the figures. The public inputs contain aggregate observations. No stock identifiers or individual stock returns are needed for this run.
 
@@ -37,7 +55,7 @@ Each kernel file stores the lower triangle of $G_{st}=\langle X_{N,s},X_{N,t}\ra
 
 The empirical linear benchmark uses $x^\top y$ on the 135 ranks. Table VI in Appendix D lists $1+x^\top y$. Adding that constant would change the published benchmark.
 
-## Rebuild from stock data
+### Rebuild from stock data
 
 This optional calculation requires the underlying US stock panel of Jensen, Kelly and Pedersen (2023). It is considerably slower. Supply the two directories of yearly Parquet files for 1963–2022, with one row per stock and month-end in each.
 

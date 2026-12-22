@@ -83,13 +83,13 @@ class Ridge:
 
 
 def fit_year(grams, t, window=None):
-    """Train through January. Each cross block covers the next 12 months at most."""
+    """At each annual refit, each cross block covers at most 12 subsequent months."""
     start = t - window if window else 0
     return [(Ridge(G[start:t, start:t]), G[t:t+12, start:t]) for G in grams]
 
 
 def cv_path(grams):
-    """Expanding-window CV for Tables III and V and the annual complexity profiles."""
+    """Expand training annually. Validate on the last five completed test years."""
     history = []
     for t in range(60, grams.shape[1], 12):
         models = fit_year(grams, t)
@@ -108,6 +108,7 @@ def cv_returns(grams):
 def comparison(grams, counts, window):
     """Table I. Each scale has its own CV pilot and plug-in validation history."""
     grid, initial, plugin = [], [], []
+    returns = []
     for t in range(60, len(counts), 12):
         models = fit_year(grams, t, window)
         sample = counts[t-window:t] if window else counts[:t]
@@ -145,8 +146,9 @@ def comparison(grams, counts, window):
             result = [paths[:, band, i], plug[:, bp]]
             if window is None:
                 result.append(init[:, b0])
-            yield t, band, PENALTIES[i], np.column_stack(result)
+            returns.append(np.column_stack(result))
         grid.append(paths)
         plugin.append(plug)
         if window is None:
             initial.append(init)
+    return np.vstack(returns)

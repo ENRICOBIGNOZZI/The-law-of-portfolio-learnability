@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from estimation import (FOURIER_GRID, PENALTIES, WINDOWS, Ridge, comparison,
-                        cv_path, cv_returns, sdf_loss, sharpe)
+                        cv_path, sdf_loss, sharpe)
 
 KERNELS = ["Linear", "Quadratic", "Gaussian", "Matérn 3/2", "ReLU NTK"]
 KEYS = ["linear", "quadratic", "gaussian", "matern", "ntk"]
@@ -39,11 +39,8 @@ def windows(folder, calendar):
     for key, name in zip(KEYS, KERNELS):
         print(f"  {name}", flush=True)
         grams = load_gram(folder, key)
-        returns = []
-        for window in WINDOWS:
-            fits = comparison(grams, calendar.N.to_numpy(), window)
-            returns.append(np.vstack([r for _, _, _, r in fits]))
-        fitted = np.column_stack(returns)
+        counts = calendar.N.to_numpy()
+        fitted = np.column_stack([comparison(grams, counts, w) for w in WINDOWS])
         table[name, "SR"] = sharpe(fitted)
         table[name, "Loss"] = sdf_loss(fitted)
         # One ex post change of units. Both Table I statistics are scale invariant.
@@ -94,21 +91,49 @@ def mean_profile(curves, x):
     return np.mean([np.interp(x, c, sr) for c, sr in curves], axis=0)
 
 
-def complexity(folder):
-    """Figures 15–16 and Table IV. Keep the two sets of test years distinct."""
-    year, annual, peaks = {}, {}, {}
-    lengths = range(60, 361, 60)
-    for key, name in zip(KEYS, KERNELS):
-        fourier_kernel = key in ("gaussian", "matern")
-        grams = load_gram(folder, key + "_12000" if fourier_kernel else key)
-        grid = FOURIER_GRID if fourier_kernel else PENALTIES
-        if key != "linear":
-            # Use the CV length scale at each January fit, then vary lambda.
-            curves = [profile(m, x, grid) for t, _, _, m, x in cv_path(grams[:, :708, :708])]
-            year[name] = curves[2002 - 1973]
-            annual[name] = curves
+def profile_inputs(folder, key):
+    """Figures 15–16 and Tables IV–V use 12,000 draws for the two Fourier kernels."""
+    if key in ("gaussian", "matern"):
+        return load_gram(folder, key + "_12000"), FOURIER_GRID
+    return load_gram(folder, key), PENALTIES
 
-        # Fixed length scale, same 29 test years for all training windows.
+
+def annual_fits(folder):
+    """Reuse the expanding-window fits for Figures 15–16 and the ranks in Table V."""
+    curves, returns = {}, {}
+    for key, name in zip(KEYS, KERNELS):
+        grams, grid = profile_inputs(folder, key)
+        annual, monthly = [], []
+        for _, _, lam, model, cross in cv_path(grams):
+            # A Sharpe profile needs a full year. Table V also uses the last 11 months.
+            if key != "linear" and len(cross) == 12:
+                annual.append(profile(model, cross, grid))
+            if key != "ntk":
+                monthly.append(model.payoffs(cross, lam)[:, 0])
+        if annual:
+            curves[name] = annual
+        if monthly:
+            returns[key] = np.concatenate(monthly)
+    return curves, returns
+
+
+def complexity(curves):
+    """Figures 15–16. Compare the four kernels at the same complexity values."""
+    year = {name: series[2002 - 1973] for name, series in curves.items()}
+    grid = common_grid([curve for series in curves.values() for curve in series])
+    mean = {name: (grid, mean_profile(series, grid)) for name, series in curves.items()}
+    detail = {k: [x[y.argmax()], y.max(), np.interp(.5, x, y), y[-1]]
+              for k, (x, y) in mean.items()}
+    summary = pd.DataFrame(detail, index=["Peak C", "Peak SR", "SR at C=.5", "SR at C=1"]).T
+    return year, mean, summary
+
+
+def window_peaks(folder):
+    """Table IV. Fix the scale and the 29 test years, then vary training length T."""
+    lengths = range(60, 361, 60)
+    peaks = {}
+    for key, name in zip(KEYS, KERNELS):
+        grams, grid = profile_inputs(folder, key)
         G = grams[len(grams)//2]
         peaks[name] = []
         for T in lengths:
@@ -119,25 +144,15 @@ def complexity(folder):
             c = common_grid(curves)
             sr = mean_profile(curves, c)
             peaks[name].append(c[sr.argmax()])
-    # Figure 16 compares all four kernels at the same complexity values.
-    grid = common_grid([curve for series in annual.values() for curve in series])
-    mean = {name: (grid, mean_profile(series, grid)) for name, series in annual.items()}
-    detail = {k: [x[y.argmax()], y.max(), np.interp(.5, x, y), y[-1]]
-              for k, (x, y) in mean.items()}
-    summary = pd.DataFrame(detail, index=["Peak C", "Peak SR", "SR at C=.5", "SR at C=1"]).T
-    return year, mean, summary, pd.DataFrame(peaks, index=lengths)
+    return pd.DataFrame(peaks, index=lengths)
 
 
-def whitening(folder):
-    """Table V. Both NTKs here have 12,000 features. Compute gains before rounding."""
+def whitening(folder, returns):
+    """Table V uses a finite NTK for both inputs. Compute gains before rounding."""
     rows = []
     with np.load(folder / "whitening.npz") as data:
         for key in KEYS:
-            if key == "ntk":
-                raw = data["ntk_ranks"]
-            else:
-                suffix = "_12000" if key in ("gaussian", "matern") else ""
-                raw = cv_returns(load_gram(folder, key + suffix))
+            raw = data["ntk_ranks"] if key == "ntk" else returns[key]
             ranks = sharpe(raw)
             joint = sharpe(data[key])
             rows.append([ranks, joint, joint - ranks])

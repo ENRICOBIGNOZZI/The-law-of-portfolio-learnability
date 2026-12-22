@@ -25,7 +25,7 @@ def split(ids):
 
 
 def transfer(panel, ell):
-    """Each January, use a 60-month training window and 60 prior validation returns."""
+    """At each annual refit, use a 60-month training window and 60 prior validation returns."""
     omega, phase, _ = initial_draws(False)
     omega, phase = omega.astype("f"), phase.astype("f")
     size = len(SEEDS) * len(ESTIMATION)

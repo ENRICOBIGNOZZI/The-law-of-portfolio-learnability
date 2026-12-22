@@ -11,6 +11,7 @@ DIMENSIONS = np.r_[.5, np.arange(1, 41), np.arange(42, 81, 2), 100, 150, 200]
 
 
 class Ridge:
+    """Ridge on the managed returns X with unit target and penalty lambda."""
     def __init__(self, X):
         self.X = X
         self.T = len(X)
@@ -20,8 +21,9 @@ class Ridge:
         mu, U = eigh(gram / self.T, driver="evd")
         self.mu = np.maximum(mu[::-1], 0)
         self.U = U[:, ::-1]
-        self.score = (self.U.mean(0) if self.dual else X.mean(0) @ self.U)
+        self.score = self.U.mean(0) if self.dual else X.mean(0) @ self.U
 
+        # Fit N mu_j = a j^(-b) over the available ranks from 6 to 60.
         j = np.arange(6, min(60, self.T) + 1)
         slope, intercept = np.polyfit(np.log(j), np.log(N * self.mu[j-1]), 1)
         self.a, self.b = np.exp(intercept), -slope
@@ -32,6 +34,7 @@ class Ridge:
         return self.X.T @ coef if self.dual else coef
 
     def plugin(self):
+        # With s = D = 3 and N fixed, the pilot penalty scales as T^(-2/3).
         pilot = self.fit(.003 * self.T**(-2/3))
         sigma2 = np.mean((1 - self.X @ pilot)**2)
         # The first ten projections u_j' 1_T enter the bias correction.
@@ -46,10 +49,10 @@ class Ridge:
 
     def profile(self):
         """Invert the effective dimension at each point of Figures 8 and 9."""
-        def dimension(log_lam):
-            return np.sum(self.mu / (self.mu + np.exp(log_lam)))
+        def gap(log_lam, k):
+            return np.sum(self.mu / (self.mu + np.exp(log_lam))) - k
 
-        grid = [np.exp(brentq(lambda x, k=k: dimension(x) - k, -80, 5)) for k in DIMENSIONS]
+        grid = [np.exp(brentq(gap, -80, 5, args=(k,))) for k in DIMENSIONS]
         return self.fit(np.array(grid))
 
 

@@ -18,8 +18,9 @@ PROFILES = [3300, 5000, 7500, 10000]
 INDEPENDENT = [1500, 2200] + PROFILES
 
 
-def history(length, trial, X, Q, moments):
+def history(trial, X, Q, moments):
     """The shorter horizons outside the six independent samples use common prefixes."""
+    length = len(X)
     projected = X @ Q
     horizons = SHORT + PREFIXES + [length] if length == 10000 else [length]
     p = moments[2]
@@ -30,7 +31,9 @@ def history(length, trial, X, Q, moments):
         W = Q @ weights
         error = X[:T].T @ (X[:T] @ W - 1) / T + W * penalties
         relative = np.linalg.norm(error, axis=0) / np.linalg.norm(X[:T].mean(axis=0))
-        if not np.isfinite(relative[1]) or np.nanmax(relative) > 1e-8:
+        # A nonpositive corrected norm leaves the plug-in undefined for some trials.
+        checked = relative[np.isfinite(penalties)]
+        if not np.isfinite(penalties[1]) or not np.all(checked <= 1e-8):
             raise ArithmeticError(f"Ridge residual at T={T}, trial {trial}: {relative}")
 
         sr, loss = evaluate(weights, moments)
@@ -48,24 +51,29 @@ def history(length, trial, X, Q, moments):
 def rebuild(trials, dest):
     cache = dest / "trials"
     cache.mkdir(parents=True, exist_ok=True)
-    omega = frequencies()
-    Q = basis(omega)
-    moments = population(omega, Q)
-    for i in range(1, trials + 1):
-        output = cache / f"{i:03}.csv"
-        profile = cache / f"{i:03}_profiles.csv"
-        if output.exists() and profile.exists():
-            continue
+    missing = [i for i in range(1, trials + 1)
+               if not (cache / f"{i:03}.csv").exists()
+               or not (cache / f"{i:03}_profiles.csv").exists()]
+    if missing:
+        print("Computing the Fourier basis and population moments", flush=True)
+        omega = frequencies()
+        Q = basis(omega)
+        moments = population(omega, Q)
+
+    for i in missing:
         rows, curves = [], []
         for T in INDEPENDENT:
             print(f"Trial {i}, T={T}", flush=True)
-            X = managed(*sample(T, i), omega)
-            results, paths = history(T, i, X, Q, moments)
+            Z, R = sample(T, i)
+            results, paths = history(i, managed(Z, R, omega), Q, moments)
             rows.extend(results)
             curves.extend(paths)
-            del X
-        pd.concat(curves).to_csv(profile, index=False)
-        pd.DataFrame(rows).to_csv(output, index=False)
+        # A partial write must never count as a completed trial on the next run.
+        for suffix, data in [("_profiles", pd.concat(curves)), ("", pd.DataFrame(rows))]:
+            path = cache / f"{i:03}{suffix}.csv"
+            temp = path.with_suffix(".tmp")
+            data.to_csv(temp, index=False)
+            temp.replace(path)
 
     for name, suffix in [("trials", ""), ("profiles", "_profiles")]:
         parts = [pd.read_csv(cache / f"{i:03}{suffix}.csv", float_precision="round_trip")

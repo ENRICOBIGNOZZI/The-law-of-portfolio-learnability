@@ -81,7 +81,7 @@ def analytic_ntk(panel):
         if t % 12 == 0:
             print("Analytic NTK", 1963 + t // 12, flush=True)
             if t >= 180:
-                # The last five January fits choose the penalty before month t.
+                # The last five annual refits choose the penalty before month t.
                 valid = [Ridge(G[:s, :s]).payoffs(G[s:s+12, :s], PENALTIES)
                          for s in range(t - 60, t, 12)]
                 _, k = choose(np.vstack(valid)[:, None, :])

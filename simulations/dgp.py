@@ -27,6 +27,7 @@ def psi():
 
 
 def market(Z):
+    """Return the loadings B_t and conditional factor premium lambda_t."""
     beta = 1 + .6 * (psi()(Z) @ np.array([-1., -.01, -.01]))
     q = np.sum(beta**2, axis=1)
     v = SIGMA_EPS**2 + SIGMA_F**2 * q
@@ -35,7 +36,7 @@ def market(Z):
     return beta, premium
 
 
-def shock(rng, shape):
+def idiosyncratic_shock(rng, shape):
     """Truncate at 100 standard deviations. The variance rounds to one."""
     x = rng.standard_normal(shape)
     while np.any(np.abs(x) > 100):
@@ -45,13 +46,14 @@ def shock(rng, shape):
 
 
 def sample(T, trial):
+    """Row t pairs Z_t with R_{t+1}. Each AR(1) starts in its stationary distribution."""
     rng = np.random.default_rng([SEED + T, N, trial])
     innovations = rng.standard_normal((T, N, 3))
     innovations[1:] *= np.sqrt(1 - RHO**2)
     Z = ndtr(lfilter([1.], [1., -RHO], innovations, axis=0))
     beta, premium = market(Z)
-    factor = premium + SIGMA_F * shock(rng, T)
-    R = beta * factor[:, None] + SIGMA_EPS * shock(rng, beta.shape)
+    factor = premium + SIGMA_F * rng.standard_normal(T)
+    R = beta * factor[:, None] + SIGMA_EPS * idiosyncratic_shock(rng, beta.shape)
     return Z, R
 
 
@@ -83,7 +85,7 @@ def managed(Z, R, omega):
 
 
 def population(omega, Q):
-    """Integrate conditional moments over 4,096 independent Sobol states."""
+    """Integrate conditional moments over 4,096 Sobol states independent of training."""
     Z = qmc.Sobol(3 * N, seed=8123).random_base2(12).reshape(-1, N, 3)
     beta, premium = market(Z)
     p = np.mean(premium * np.sum(beta**2, axis=1))
@@ -91,10 +93,11 @@ def population(omega, Q):
     second = np.zeros((len(mean), len(mean)))
     for i in range(0, len(Z), 16):
         block = slice(i, i + 16)
-        phi = features(Z[block], omega) @ Q / N
+        # Project the whole block at once, then recover the state and stock indices.
+        stock = features(Z[block].reshape(-1, 3), omega) @ Q / N
+        phi = stock.reshape(-1, N, len(mean))
         common = np.einsum("tn,tnp->tp", beta[block], phi)
         mean += premium[block] @ common
         common *= np.sqrt(premium[block, None]**2 + SIGMA_F**2)
-        stock = phi.reshape(-1, len(mean))
         second += common.T @ common + SIGMA_EPS**2 * (stock.T @ stock)
     return mean / len(Z), second / len(Z), p

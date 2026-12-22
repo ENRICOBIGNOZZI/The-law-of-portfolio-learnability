@@ -2,33 +2,42 @@
 
 [Paper](paper/portfolio.pdf) · [LaTeX source](paper/portfolio.zip)
 
-This repository reproduces the simulations in Section VI (pp. 33–41) and the empirical results in Section VII (pp. 42–56) and implements the estimation rules in Appendix E (pp. 114–117). The source archive compiles from `main.tex`.
+Run `python reproduce.py` to recreate Figures 5–16 and Tables I–V from the Monte Carlo trials and monthly aggregates in `inputs/`. The calculations follow Sections VI–VII and Appendix E. To compile the paper, extract the source archive and build `main.tex`.
 
-## Reproduce the exhibits
+## First run
 
-Use Python 3.13. To download only the current version, use `git clone --depth 1 https://github.com/ENRICOBIGNOZZI/The-law-of-portfolio-learnability.git`. From the repository root, run
+With Python 3.13 installed, run the following in a terminal on macOS or Linux.
 
 ```sh
+git clone --depth 1 https://github.com/ENRICOBIGNOZZI/The-law-of-portfolio-learnability.git
+cd The-law-of-portfolio-learnability
 python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python reproduce.py
 ```
 
-On Windows, activate the environment with `.venv\Scripts\Activate.ps1`. The calculation takes about three minutes on an Apple M1. It runs offline after installation and writes Figures 5–16 and the CSV summaries to `results/`. It checks the Monte Carlo frontier, terminal Sharpe ratios and peak dimensions, then compares all 197 numerical entries in Tables I–V and the summary in Figure 16 against `empirics.tex` in the source archive, at three decimals.
+On Windows, create the environment with `py -3.13 -m venv .venv` and activate it in PowerShell with `.venv\Scripts\Activate.ps1`. After installation the calculation runs offline. Allow a few minutes on an Apple M1.
+
+| Section | Output | Checks against the LaTeX source |
+| --- | --- | --- |
+| VI | Figures 5–10 and two CSV files in `results/simulations/` | The population Sharpe ratio, the two Sharpe ratios at $T=10{,}000$ and the four peak dimensions in `DGP.tex` |
+| VII | Figures 11–16 and six CSV files in `results/` | All 197 entries in Tables I–V and the summary in Figure 16, at the three decimals printed in `empirics.tex` |
 
 ## Simulations
 
-Run `python simulations/run.py` for Figures 5–10 alone. The two compressed CSV files in `inputs/simulations/` contain the 4,700 trial outcomes and 25,600 points on the Sharpe profiles. The script computes means, pointwise percentiles, Sharpe gaps and the peaks of the mean profiles. Missing plug-in estimates are excluded from the corresponding means. The column `available` in `results/simulations/sharpe.csv` gives the number used. Only the 25 horizons starting at 1,500 dates enter the loss and gap plots.
+Run `python simulations/run.py` for Section VI alone. The two compressed CSV files in `inputs/simulations/` contain the 4,700 trial outcomes and 25,600 points on the Sharpe profiles. The script computes means, pointwise percentiles, Sharpe gaps and the peaks of the mean profiles. Missing plug-in estimates are excluded from the corresponding means. The column `available` in `results/simulations/sharpe.csv` gives the number used. Only the 25 horizons starting at 1,500 dates enter the loss and gap plots.
 
-To generate the samples again, run
+### Rebuild from the random seeds
+
+First try one trial across all 47 horizons. The second command compares each rebuilt observation with the same trial in the archive and draws the six figures for that trial.
 
 ```sh
-python simulations/rebuild.py
+python simulations/rebuild.py --trials 1
 python simulations/run.py --inputs scratch/simulations --results scratch/simulation_figures
 ```
 
-A full run is CPU intensive and can take several hours. Use `python simulations/rebuild.py --trials 1` for a first trial at all 47 horizons. The full command resumes from completed trials in `scratch/simulations/trials/`. Use an empty scratch directory after changing the design.
+For all 100 trials, omit `--trials 1` and run both commands again. The rebuild resumes from the completed trials in `scratch/simulations/trials/` and can take several hours. Use an empty scratch directory if you change the design. The comparison uses absolute and relative tolerances of $10^{-7}$.
 
 [The data-generating process](simulations/dgp.py) uses 30 stocks and 5,000 common Matérn frequencies, each giving a sine and a cosine. Within a trial, the histories of length 1,500, 2,200, 3,300, 5,000, 7,500 and 10,000 have independent seeds. The other 41 horizons use prefixes of the 10,000-date history. Both rules see the same data. [Estimation](simulations/estimation.py) uses ranks 6 through the smaller of 60 and the available sample size. The plug-in is undefined when the corrected squared norm is nonpositive or the estimated exponent is at most one.
 
@@ -36,7 +45,7 @@ The rebuild uses a common orthogonal basis of 1,536 directions constructed indep
 
 ## Empirical results
 
-Run `python empirics/run.py` and `python empirics/check.py` for Section VII alone.
+Run `python empirics/run.py` followed by `python empirics/check.py` for Section VII alone.
 
 Start with [run.py](empirics/run.py) for the order of the exhibits. [experiments.py](empirics/experiments.py) computes the statistics, [estimation.py](empirics/estimation.py) fits the portfolios, and [figures.py](empirics/figures.py) draws the figures. The public inputs contain aggregate observations. No stock identifiers or individual stock returns are needed for this run.
 
@@ -46,7 +55,7 @@ Start with [run.py](empirics/run.py) for the order of the exhibits. [experiments
 | Table I and Figure 12 | Refit the five kernels under each window and selection rule. Use `gross.csv` for the exposure normalization of the cumulative returns. |
 | Table II | From `transfer.npz`, compute each split's Sharpe ratio, average across 20 splits and calculate the gains. |
 | Table III and Figures 13–14 | From `fourier.npz`, aggregate monthly squared kernel errors and compute Sharpe ratios from monthly payoffs for 24 feature counts. |
-| Figures 15–16 and Table IV | Refit the annual portfolios along the penalty grid and locate the maxima of the interpolated mean profiles. |
+| Figures 15–16 and Table IV | Use annual refits to evaluate the penalty grid. Interpolate each year’s Sharpe profile on common support, then locate the maximum of the mean profile. |
 | Table V | Refit the rank portfolios for the first four kernels. Use `whitening.npz` for the five augmented payoff series and the rank-only finite ReLU NTK. |
 
 Rows follow payoff dates in `calendar.csv`. The first return, in February 1963, uses ranks observed at the end of January. The calendar gives the formation count $N_t$ and the monthly risk-free return in decimal units. The sample ends in December 2022. The Fourier and whitening series start in February 1973, gross exposures in February 1978 and split returns in February 1983.

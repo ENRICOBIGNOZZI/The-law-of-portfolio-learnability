@@ -19,7 +19,7 @@ from dgp import N, RHO
 BLUE, RUST, GRAY = "#20485B", "#934B4B", "#717A80"
 INK, GRID = "#20262B", "#E4E8EA"
 TEAL, PURPLE = "#347868", "#755C86"
-RULES = {"validation": ("Validation", BLUE, "o", "-"), "plugin": ("Plug-in", RUST, "s", "-")}
+RULES = {"validation": ("Validation", BLUE, "o"), "plugin": ("Plug-in", RUST, "s")}
 BAND = Patch(facecolor=GRAY, alpha=0.2, label="95% MC dispersion")
 plt.rcParams.update(
     {
@@ -54,9 +54,9 @@ def chart(height=4.8):
     return fig, ax
 
 
-def legend(ax, location="lower left"):
+def legend(ax):
     ax.legend(
-        loc=location,
+        loc="lower left",
         title="95% MC dispersion",
         title_fontsize=9,
         fancybox=False,
@@ -84,12 +84,12 @@ def time_axis(ax, log=True):
     ax.set_xlabel(r"Training observations, $T$")
 
 
-def line(ax, series, name, color, marker="o", style="-"):
+def line(ax, series, name, color, marker):
     center = series.mean()
     ax.fill_between(
         center.index, series.quantile(0.025), series.quantile(0.975), color=color, lw=0, alpha=0.14
     )
-    ax.plot(center.index, center, color=color, marker=marker, ls=style, ms=2.8, label=name)
+    ax.plot(center.index, center, color=color, marker=marker, ms=2.8, label=name)
 
 
 def paths(ax, data, field):
@@ -194,7 +194,7 @@ def frontier_lines(data, frontier):
     )
     for axis in [ax.xaxis, ax.yaxis]:
         axis.set_major_formatter(PercentFormatter(1, decimals=0))
-    ax.set_title(r"Plug-in, $N=30$", loc="left", pad=10)
+    ax.set_title(rf"Plug-in, $N={N}$", loc="left", pad=10)
     ax.set_title(rf"$\rho={RHO:g}$", loc="right", pad=10)
     ax.legend(
         loc="upper left",
@@ -235,10 +235,10 @@ def frontier_lines(data, frontier):
 
 def profile(summary, frontier, complexity):
     """Figures 8 and 9 use the same portfolios and vertical scale."""
-    fig = plt.figure(figsize=(476.19687 / 72, 421.587 / 72))
-    ax = fig.add_axes(
-        [39.2975 / 476.19687, 105.592 / 421.587, 424.08 / 476.19687, 293.832 / 421.587]
-    )
+    # Match the paper's plot area in PDF points, with the legend below the axes.
+    width, height = 476.19687, 421.587
+    fig = plt.figure(figsize=(width / 72, height / 72))
+    ax = fig.add_axes([39.2975 / width, 105.592 / height, 424.08 / width, 293.832 / height])
     ax.set_axisbelow(True)
     ax.grid(color=GRID, lw=0.54)
     ax.spines[["top", "right"]].set_visible(False)

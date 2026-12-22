@@ -37,14 +37,15 @@ def run(inputs, results):
     figures.fourier(results, ratios.to_numpy(), errors)
 
     print("Figures 15–16 and Table IV", flush=True)
-    year, mean, peaks, lengths = experiments.complexity(inputs)
+    curves, ranks = experiments.annual_fits(inputs)
+    year, mean, peaks = experiments.complexity(curves)
     figures.complexity(results, year, "annual_2002")
     figures.complexity(results, mean, "mean_annual")
     peaks.to_csv(results / "figure_16.csv")
-    lengths.to_csv(results / "table_IV.csv")
+    experiments.window_peaks(inputs).to_csv(results / "table_IV.csv")
 
     print("Table V", flush=True)
-    experiments.whitening(inputs).to_csv(results / "table_V.csv")
+    experiments.whitening(inputs, ranks).to_csv(results / "table_V.csv")
     print(f"Results written to {results}")
 
 

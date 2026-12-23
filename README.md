@@ -1,8 +1,6 @@
 # The Law of Portfolio Learnability
 
-[Paper](paper/portfolio.pdf) · [LaTeX source](paper/portfolio.zip)
-
-Run `python reproduce.py` to recreate Figures 5–16 and Tables I–V from the Monte Carlo trials and monthly aggregates in `inputs/`. The calculations follow Sections VI–VII and Appendix E. To compile the paper, extract the source archive and build `main.tex`.
+Run `python reproduce.py` to recreate Figures 5–15 and Tables I–V from the Monte Carlo trials and monthly aggregates in `inputs/`. The calculations follow Sections VI–VII and Appendix E.
 
 ## First run
 
@@ -19,10 +17,12 @@ python reproduce.py
 
 On Windows, create the environment with `py -3.13 -m venv .venv` and activate it in PowerShell with `.venv\Scripts\Activate.ps1`. After installation the calculation runs offline. Allow a few minutes on an Apple M1.
 
-| Section | Output | Checks against the LaTeX source |
+The repository includes all inputs needed to reproduce the results. The scripts also compare the results with the manuscript when a local copy of `paper/portfolio.zip` is available.
+
+| Section | Output | Optional checks against the LaTeX source |
 | --- | --- | --- |
 | VI | Figures 5–10 and two CSV files in `results/simulations/` | The population Sharpe ratio, the two Sharpe ratios at $T=10{,}000$ and the four peak dimensions in `DGP.tex` |
-| VII | Figures 11–16 and six CSV files in `results/` | All 197 entries in Tables I–V and the summary in Figure 16, at the three decimals printed in `empirics.tex` |
+| VII | Figures 11–15 and six CSV files in `results/` | All 197 entries in Tables I–V and the summary in Figure 15, at the three decimals printed in `empirics.tex` |
 
 ## Simulations
 
@@ -45,18 +45,20 @@ The rebuild uses a common orthogonal basis of 1,536 directions constructed indep
 
 ## Empirical results
 
-Run `python empirics/run.py` followed by `python empirics/check.py` for Section VII alone.
+Run `python empirics/run.py` for Section VII alone. With the local manuscript archive, run `python empirics/check.py` to verify the printed values.
 
 Start with [run.py](empirics/run.py) for the order of the exhibits. [experiments.py](empirics/experiments.py) computes the statistics, [estimation.py](empirics/estimation.py) fits the portfolios, and [figures.py](empirics/figures.py) draws the figures. The public inputs contain aggregate observations. No stock identifiers or individual stock returns are needed for this run.
 
 | Exhibit | Calculation from the files in `inputs/` |
 | --- | --- |
-| Figure 11 | Diagonalize the Gaussian and Matérn second moments at the central length scale. |
-| Table I and Figure 12 | Refit the five kernels under each window and selection rule. Use `gross.csv` for the exposure normalization of the cumulative returns. |
+| Table I and Figure 11 | Refit the five kernels under each window and selection rule. Use `gross.csv` for the exposure normalization of the cumulative returns. |
 | Table II | From `transfer.npz`, compute each split's Sharpe ratio, average across 20 splits and calculate the gains. |
-| Table III and Figures 13–14 | From `fourier.npz`, aggregate monthly squared kernel errors and compute Sharpe ratios from monthly payoffs for 24 feature counts. |
-| Figures 15–16 and Table IV | Use annual refits to evaluate the penalty grid. Interpolate each year’s Sharpe profile on common support, then locate the maximum of the mean profile. |
-| Table V | Refit the rank portfolios for the first four kernels. Use `whitening.npz` for the five augmented payoff series and the rank-only finite ReLU NTK. |
+| Table III and Figures 12–13 | From `fourier.npz`, aggregate monthly squared kernel errors and compute Sharpe ratios from monthly payoffs for 24 feature counts. |
+| Figures 14–15 | Evaluate the penalty grid at each expanding-window refit. Figure 14 shows one test year. Figure 15 averages the interpolated Sharpe profiles over 49 test years. |
+| Table IV | Compare six rolling windows and an expanding window (360–696 months) over the same 29 test years from February 1993 through January 2022. Fix the Gaussian and Matérn length scales at 4.369 and locate the maximum of each mean Sharpe profile on common support. |
+| Table V | Compare ranks only with augmented inputs using cross validation from February 1973 through December 2022. Refit the first four portfolios using ranks only. Use the first column of each array in `whitening.npz` for the monthly CV payoffs of the five augmented portfolios and the finite ReLU NTK with ranks only. |
+
+The summary for Figure 15 retains the filename `figure_16.csv`. The script also produces `managed_spectrum.pdf` as a supplementary plot.
 
 Rows follow payoff dates in `calendar.csv`. The first return, in February 1963, uses ranks observed at the end of January. The calendar gives the formation count $N_t$ and the monthly risk-free return in decimal units. The sample ends in December 2022. The Fourier and whitening series start in February 1973, gross exposures in February 1978 and split returns in February 1983.
 

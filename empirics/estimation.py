@@ -105,6 +105,12 @@ def cv_returns(grams):
     return np.concatenate([m.payoffs(x, lam)[:, 0] for _, _, lam, m, x in cv_path(grams)])
 
 
+def paired_payoffs(model, cross, cv, counts):
+    """Table V. Hold the CV-selected length scale fixed across the two penalties."""
+    plugin = model.plugin(cv, model.spectrum(counts[:model.T]))
+    return model.payoffs(cross, [cv, plugin])
+
+
 def comparison(grams, counts, window):
     """Table I. Each scale has its own CV pilot and plug-in validation history."""
     grid, initial, plugin = [], [], []

@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 
 from estimation import (FOURIER_GRID, PENALTIES, WINDOWS, Ridge, comparison,
-                        cv_path, sdf_loss, sharpe)
+                        cv_path, paired_payoffs, sdf_loss, sharpe)
 
 KERNELS = ["Linear", "Quadratic", "Gaussian", "Matérn 3/2", "ReLU NTK"]
 KEYS = ["linear", "quadratic", "gaussian", "matern", "ntk"]
@@ -21,7 +21,7 @@ def load_gram(folder, name, months=719):
 
 
 def spectrum(folder):
-    """Figure 11. The middle scale is ell_0; the spectrum ends in January 2022."""
+    """Supplementary spectrum at the middle scale ell_0 through January 2022."""
     for name in ["gaussian", "matern"]:
         G = load_gram(folder, name)[5, :708, :708]
         mu = np.linalg.eigvalsh(G / len(G))[::-1]
@@ -29,7 +29,7 @@ def spectrum(folder):
 
 
 def windows(folder, calendar):
-    """Table I and Figure 12. The common sample starts in February 1978."""
+    """Table I and Figure 11. The common sample starts in February 1978."""
     gross = pd.read_csv(folder / "gross.csv", index_col="date", parse_dates=True)
     dates = calendar.index[180:]
     if not dates.equals(gross.index):
@@ -64,7 +64,7 @@ def disjoint(folder):
 
 
 def fourier(folder):
-    """Table III and Figures 13–14. P increases by 1,000 common draws per step."""
+    """Table III and Figures 12–13. P increases by 1,000 common draws per step."""
     with np.load(folder / "fourier.npz") as data:
         ratios = np.column_stack([sharpe(data[k]) for k in ["gaussian", "matern"]])
         mse = np.column_stack([data[k+"_mse"].mean(0) for k in ["gaussian", "matern"]])
@@ -92,14 +92,14 @@ def mean_profile(curves, x):
 
 
 def profile_inputs(folder, key):
-    """Figures 15–16 and Tables IV–V use 12,000 draws for the two Fourier kernels."""
+    """Figures 14–15 and Tables IV–V use 12,000 draws for the two Fourier kernels."""
     if key in ("gaussian", "matern"):
         return load_gram(folder, key + "_12000"), FOURIER_GRID
     return load_gram(folder, key), PENALTIES
 
 
-def annual_fits(folder):
-    """Reuse the expanding-window fits for Figures 15–16 and the ranks in Table V."""
+def annual_fits(folder, counts):
+    """Reuse the expanding-window fits for Figures 14–15 and the ranks in Table V."""
     curves, returns = {}, {}
     for key, name in zip(KEYS, KERNELS):
         grams, grid = profile_inputs(folder, key)
@@ -109,7 +109,7 @@ def annual_fits(folder):
             if key != "linear" and len(cross) == 12:
                 annual.append(profile(model, cross, grid))
             if key != "ntk":
-                monthly.append(model.payoffs(cross, lam)[:, 0])
+                monthly.append(paired_payoffs(model, cross, lam, counts))
         if annual:
             curves[name] = annual
         if monthly:
@@ -118,7 +118,7 @@ def annual_fits(folder):
 
 
 def complexity(curves):
-    """Figures 15–16. Compare the four kernels at the same complexity values."""
+    """Figures 14–15. Compare the four kernels at the same complexity values."""
     year = {name: series[2002 - 1973] for name, series in curves.items()}
     grid = common_grid([curve for series in curves.values() for curve in series])
     mean = {name: (grid, mean_profile(series, grid)) for name, series in curves.items()}
@@ -129,31 +129,31 @@ def complexity(curves):
 
 
 def window_peaks(folder):
-    """Table IV. Fix the scale and the 29 test years, then vary training length T."""
-    lengths = range(60, 361, 60)
+    """Table IV. Compare rolling and expanding windows at fixed scales and test dates."""
+    windows = [*range(60, 361, 60), "Expanding"]
     peaks = {}
     for key, name in zip(KEYS, KERNELS):
         grams, grid = profile_inputs(folder, key)
         G = grams[len(grams)//2]
         peaks[name] = []
-        for T in lengths:
+        for window in windows:
             curves = []
             for t in range(360, 708, 12):
-                model = Ridge(G[t-T:t, t-T:t])
-                curves.append(profile(model, G[t:t+12, t-T:t], grid))
+                start = 0 if window == "Expanding" else t - window
+                model = Ridge(G[start:t, start:t])
+                curves.append(profile(model, G[t:t+12, start:t], grid))
             c = common_grid(curves)
             sr = mean_profile(curves, c)
             peaks[name].append(c[sr.argmax()])
-    return pd.DataFrame(peaks, index=lengths)
+    return pd.DataFrame(peaks, index=pd.Index(windows, name="Training window (months)"))
 
 
 def whitening(folder, returns):
-    """Table V uses a finite NTK for both inputs. Compute gains before rounding."""
+    """Table V reports the CV payoffs (first column) for both input sets."""
     rows = []
     with np.load(folder / "whitening.npz") as data:
         for key in KEYS:
             raw = data["ntk_ranks"] if key == "ntk" else returns[key]
-            ranks = sharpe(raw)
-            joint = sharpe(data[key])
-            rows.append([ranks, joint, joint - ranks])
-    return pd.DataFrame(rows, index=KERNELS, columns=["Ranks", "Ranks and whitened ranks", "Gain"])
+            rows.append(sharpe(np.column_stack([raw[:, 0], data[key][:, 0]])))
+    columns = ["Ranks only", "Augmented inputs"]
+    return pd.DataFrame(rows, index=KERNELS, columns=columns)

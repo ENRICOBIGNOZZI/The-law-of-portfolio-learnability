@@ -24,20 +24,20 @@ def run(inputs, results):
     if not calendar.index.equals(expected):
         raise ValueError("Expected 719 monthly payoffs from February 1963 to December 2022")
 
-    print("Figure 11 and Table I", flush=True)
+    print("Table I, Figure 11 and supplementary spectrum", flush=True)
     figures.spectrum(results, experiments.spectrum(inputs))
     windows, returns = experiments.windows(inputs, calendar)
     windows.to_csv(results / "table_I.csv")
     figures.returns(results, calendar.index[179:].date, returns)
 
-    print("Tables II–III and Figures 13–14", flush=True)
+    print("Tables II–III and Figures 12–13", flush=True)
     experiments.disjoint(inputs).to_csv(results / "table_II.csv")
     ratios, errors = experiments.fourier(inputs)
     ratios.to_csv(results / "table_III.csv")
     figures.fourier(results, ratios.to_numpy(), errors)
 
-    print("Figures 15–16 and Table IV", flush=True)
-    curves, ranks = experiments.annual_fits(inputs)
+    print("Figures 14–15 and Table IV", flush=True)
+    curves, ranks = experiments.annual_fits(inputs, calendar.N.to_numpy())
     year, mean, peaks = experiments.complexity(curves)
     figures.complexity(results, year, "annual_2002")
     figures.complexity(results, mean, "mean_annual")

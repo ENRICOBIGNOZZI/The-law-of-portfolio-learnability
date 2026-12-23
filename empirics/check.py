@@ -12,7 +12,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def check(results):
-    with ZipFile(ROOT / "paper/portfolio.zip") as source:
+    archive = ROOT / "paper/portfolio.zip"
+    if not archive.is_file():
+        print("Skipping Section VII manuscript checks (local archive unavailable).")
+        return
+    with ZipFile(archive) as source:
         tex = source.read("empirics.tex").decode()
     tables = re.findall(r"\\begin{table}(.+?)\\end{tabular\*}", tex, re.S)
     tables.append(tex.split("figures/mean_annual.pdf")[1].split(r"\bottomrule")[0])

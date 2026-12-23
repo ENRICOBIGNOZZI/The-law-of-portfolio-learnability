@@ -36,8 +36,8 @@ def market(Z):
     return beta, premium
 
 
-def idiosyncratic_shock(rng, shape):
-    """Truncate at 100 standard deviations. The variance rounds to one."""
+def truncated_shock(rng, shape):
+    """Draw standard normal shocks truncated at ±100 standard deviations."""
     x = rng.standard_normal(shape)
     while np.any(np.abs(x) > 100):
         outside = np.abs(x) > 100
@@ -52,8 +52,8 @@ def sample(T, trial):
     innovations[1:] *= np.sqrt(1 - RHO**2)
     Z = ndtr(lfilter([1.], [1., -RHO], innovations, axis=0))
     beta, premium = market(Z)
-    factor = premium + SIGMA_F * rng.standard_normal(T)
-    R = beta * factor[:, None] + SIGMA_EPS * idiosyncratic_shock(rng, beta.shape)
+    factor = premium + SIGMA_F * truncated_shock(rng, T)
+    R = beta * factor[:, None] + SIGMA_EPS * truncated_shock(rng, beta.shape)
     return Z, R
 
 

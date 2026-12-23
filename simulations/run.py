@@ -44,7 +44,11 @@ def observations(folder, name, horizons):
 
 def check_paper(means, peaks):
     """Use the printed precision of the Sharpe ratios and the four grid maxima."""
-    with ZipFile(ROOT / "paper/portfolio.zip") as source:
+    archive = ROOT / "paper/portfolio.zip"
+    if not archive.is_file():
+        print("Skipping Section VI manuscript checks (local archive unavailable).")
+        return
+    with ZipFile(archive) as source:
         text = " ".join(source.read("DGP.tex").decode().split())
     frontier = re.search(r"population Sharpe ratio is (\d+\.\d+)", text)
     terminal = re.search(r"annualized Sharpe ratio is (\d+\.\d+) for validation and (\d+\.\d+)", text)

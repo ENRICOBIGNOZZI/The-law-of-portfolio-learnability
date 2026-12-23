@@ -1,4 +1,4 @@
-"""Figures 11–16. Use the same line and color for a kernel throughout."""
+"""Figures 11–15. Use the same line and color for a kernel throughout."""
 
 from datetime import date
 

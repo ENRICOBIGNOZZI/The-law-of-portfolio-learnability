@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from estimation import PENALTIES, Ridge, choose, cv_path, cv_returns
+from estimation import PENALTIES, Ridge, choose, cv_path, cv_returns, paired_payoffs
 from features import (calibrate, draws, feature_blocks, fourier_errors, managed,
                       polynomial_scores)
 from panel import month, prepare
@@ -22,7 +22,7 @@ def save_gram(dest, name, G):
 
 
 def gross_exposure(panel, name, X, G, scales):
-    """Sum absolute stock weights at each date for the CV curves in Figure 12."""
+    """Sum absolute stock weights at each date for the CV curves in Figure 11."""
     fourier = name in ("gaussian", "matern")
     if fourier:
         omega, phase = draws(name)
@@ -144,7 +144,9 @@ def rebuild(panel, dest, recompute_ntk):
         G = X @ X.transpose(0, 2, 1)
         if name not in ("linear", "quadratic"):
             G *= 2 / 12000
-        whitening[name] = cv_returns(G)
+        whitening[name] = np.vstack([
+            paired_payoffs(model, cross, lam, calendar.N.to_numpy())
+            for _, _, lam, model, cross in cv_path(G)])
         del X, G
     np.savez_compressed(dest / "whitening.npz", **whitening)
 

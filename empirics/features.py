@@ -94,7 +94,7 @@ def draws(name, enriched=False):
 
 
 def fourier_errors(panel, ell, name):
-    """Monthly mean squared kernel errors on 32 disjoint pairs, Figure 13."""
+    """Monthly mean squared kernel errors on 32 disjoint pairs, Figure 12."""
     rng = np.random.default_rng(812227)
     omega, phase = draws(name)
     mse = []
